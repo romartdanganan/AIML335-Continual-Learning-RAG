@@ -36,7 +36,7 @@ A small language model running locally then answered 12 questions about the made
 - Packages: `numpy`, `pandas`, `scikit-learn`, `openai` (used as an HTTP client against
   the local LM Studio server, not OpenAI's hosted API)
 - [LM Studio](https://lmstudio.ai/) running locally with two models loaded:
-  - An embedding model: `text-embedding-all-minilm-l6-v2-embedding` (any quantization,
+  - An embedding model: `text-embedding-all-minilm-l6-v2-embedding` (any quantisation,
     e.g. `@q4_k_s`)
   - A chat model: `llama-3.2-3b-instruct` (or another edge-class instruct model per the
     assignment brief, e.g. Qwen2.5 1.5B Instruct)
@@ -70,7 +70,7 @@ model, only the embedding model. Part 2(c) requires both, and involves 36 local 
 
 A fixed random seed (`SEED = 335`) is used throughout for reproducibility, in the
 stratified train/test split, the replay buffer sampling, the MLP's weight
-initialization, and the part 2(c) pair selection.
+initialisation, and the part 2(c) pair selection.
 
 ## Notes on design choices
 
@@ -79,7 +79,7 @@ initialization, and the part 2(c) pair selection.
 - **Seed averaging**: Part 1's results are averaged over 5 seeds (335 to 339) using
   `average_over_seeds()` in the accuracy-matrix cell, per the notebook's optional
   "recommended" TODO, to reduce noise from any single train/test split or weight
-  initialization.
+  initialisation.
 - **Part 2 chunking**: each passage is split into 2 chunks at the nearest sentence
   boundary to its midpoint (not mid-sentence), rather than a fixed word count.
 - **Part 2(c) sampling**: 2 matched real/fantasy pairs were sampled per era (12 total),
