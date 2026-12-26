@@ -1,16 +1,34 @@
-# AIML335 Assignment 1: Chronicles Across the Ages
+# Continual learning and retrieval
 
-## Overview
+Two experiments on how AI models remember, using 180 short passages about six made-up historical eras.
 
-This submission implements both parts of the assignment inside the provided starter
-notebook, `assignment1_student_template.ipynb`:
+University coursework for AIML335, Victoria University of Wellington. The starter notebook and data came from the course.
 
-- **Part 1**: a class-incremental continual-learning router (naive sequential training,
-  full replay, bounded replay at two buffer sizes), evaluated for catastrophic forgetting
-  across three Experiences.
-- **Part 2**: a cosine-similarity retriever over MiniLM embeddings (era-restricted vs.
-  full-corpus, whole-passage vs. chunked), plus a small local generation model comparing
-  parametric vs. retrieved knowledge on 12 matched real/fantasy question pairs.
+**[Open the notebook](continual_learning.ipynb)** to see the code, results and discussion together.
+
+## 1. Does a model forget old lessons when it learns new ones?
+
+Yes, badly. A small classifier learned the eras two at a time. Without review, its accuracy on the first era fell from 96% to 3%. Mixing a few old examples into each new lesson fixed most of it:
+
+| Training | Final accuracy | Average forgetting |
+| :-- | --: | --: |
+| No review | 0.411 | 0.521 |
+| Review 3 old passages per era | 0.722 | 0.206 |
+| Review 5 old passages per era | 0.794 | 0.124 |
+| Review everything | **0.826** | **0.053** |
+
+Reviewing 5 passages per era recovered 92% of the accuracy gained by reviewing everything, while storing about a quarter of the passages. Results are averaged over 5 seeds.
+
+## 2. Can it look up what it doesn't know?
+
+Mostly. Given a question, the search put the right passage first 86% of the time across all 180 passages. Splitting each passage in two raised that to 89%.
+
+| Search | Right passage first | In the top 5 |
+| :-- | --: | --: |
+| Whole passages | 0.859 | 0.970 |
+| Passages split in two | **0.885** | **0.991** |
+
+A small language model running locally then answered 12 questions about the made-up eras. It answered correctly in the 9 cases where the search found the right passage. In 2 of the other 3, it gave a confident answer from the wrong passage.
 
 ## Requirements
 
@@ -22,8 +40,8 @@ notebook, `assignment1_student_template.ipynb`:
     e.g. `@q4_k_s`)
   - A chat model: `llama-3.2-3b-instruct` (or another edge-class instruct model per the
     assignment brief, e.g. Qwen2.5 1.5B Instruct)
-- The data files `passages.json`, `questions.json`, `baseline_questions.json` in the same
-  folder as the notebook (or update `DATA_DIR` in the setup cell)
+- The data files `passages.json`, `questions.json`, `baseline_questions.json` in
+  `data/` (where `DATA_DIR` in the setup cell already points)
 
 Install dependencies:
 ```
@@ -36,7 +54,7 @@ pip install numpy pandas scikit-learn openai
    ```
    curl http://localhost:1234/v1/models
    ```
-2. Open `assignment1_student_template.ipynb` and edit the setup cell near the top with
+2. Open `continual_learning.ipynb` and edit the setup cell near the top with
    your own model IDs, exactly as reported by the command above:
    ```python
    EMBED_MODEL_ID = "text-embedding-all-minilm-l6-v2-embedding@q4_k_s"
@@ -74,9 +92,3 @@ of the graded TODOs, interpretation of results, and drafting of the written disc
 per written permission from the course lecturer (email on file, dated 24 July 2026)
 extending the original AI-use policy to allow this, conditional on the student being able
 to explain all code and results independently if asked.
-
-## Submission contents
-
-- `assignment1_student_template.ipynb`: completed notebook (code, result tables/figures,
-  and written discussion for both parts)
-- `README.md`: this file
